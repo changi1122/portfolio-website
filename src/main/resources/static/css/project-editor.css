@@ -1,4 +1,174 @@
-/* Component */
+/* Project editor — admin design language */
+
+/* Layout wrapper (wider than the default .container) */
+.container.peWrap {
+    max-width: 1560px;
+    padding: 0 24px;
+    margin: 92px auto 60px;
+}
+
+/* Title bar card (mTitle style) */
+.peHead {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background-color: white;
+    padding: 20px 30px;
+    border: 1px solid lightgray;
+    border-radius: 1px;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+.peBackButton {
+    white-space: nowrap;
+    flex: none;
+}
+.peTitle {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 18px;
+    border: 1px solid #d1d5da;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    box-sizing: border-box;
+}
+.peTitle:focus {
+    outline: none;
+    border-color: #808080;
+}
+.peHeadButtons {
+    display: flex;
+    gap: 8px;
+    flex: none;
+}
+
+/* Body: project info card on top, markdown / preview panes below */
+.peBody {
+    min-width: 0;
+}
+
+/* Meta card (mBox style): responsive field grid, full-width tag sections */
+.peMeta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    column-gap: 28px;
+    row-gap: 16px;
+    background-color: white;
+    padding: 24px 28px;
+    border: 1px solid lightgray;
+    border-radius: 1px;
+    box-sizing: border-box;
+    margin-bottom: 20px;
+}
+.peMetaTitle {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #d1d5da;
+    font-size: 18px;
+    font-weight: bold;
+    line-height: 24px;
+}
+.peField {
+    min-width: 0;
+}
+.peMeta label {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+.peMetaSection {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+.peOrderInput {
+    width: 100px;
+}
+.peKeywordRow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.peLinkRow {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.peLinkRow .short-textarea {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+.peRowButtons {
+    display: flex;
+    gap: 4px;
+    flex: none;
+}
+.peKeywordRow .short-textbox {
+    width: 120px;
+    flex: none;
+}
+.peKeywordRow .long-textbox {
+    flex: 1;
+    min-width: 0;
+}
+.peTagButtons {
+    margin: 12px 0 4px;
+}
+
+/* Markdown / preview panes */
+.pePanes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    min-width: 0;
+}
+.pePane {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 260px);
+    min-height: 480px;
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 1px;
+    box-sizing: border-box;
+}
+.pePaneHead {
+    padding: 14px 24px;
+    border-bottom: 1px solid #d1d5da;
+    font-size: 14px;
+    font-weight: bold;
+    color: #444;
+}
+.pePaneBody {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+}
+.pePaneBody>textarea,
+.pePaneBody>#body-preview {
+    width: 100%;
+    height: 100%;
+    padding: 12px 16px;
+    border: 1px solid #d1d5da;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.6;
+    box-sizing: border-box;
+}
+.pePaneBody>textarea {
+    resize: none;
+}
+.pePaneBody>#body-preview {
+    overflow-y: auto;
+}
+
+/* Buttons */
 .transparent-button {
     display: inline-block;
     color: #000;
@@ -31,36 +201,6 @@
     background-color: #00D5B8;
 }
 
-.long-textbox {
-    width: 100%;
-    padding: 4px 8px;
-    border: 1px solid #d1d5da;
-    border-radius: 30px;
-    font-family: inherit;
-    font-size: 14px;
-    box-sizing: border-box;
-}
-.short-textbox {
-    width: 236px;
-    padding: 4px 8px;
-    border: 1px solid #d1d5da;
-    border-radius: 30px;
-    font-family: inherit;
-    font-size: 14px;
-}
-.short-textarea {
-    width: 100%;
-    min-height: 60px;
-    padding: 5px 10px;
-    margin-bottom: 12px;
-    border: 1px solid #d1d5da;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    box-sizing: border-box;
-    resize: vertical
-}
-
 .tag-button {
     display: inline-block;
     background-color: black;
@@ -78,90 +218,60 @@
     cursor: pointer;
 }
 
-
-
-/* Layout */
-
-.editor-head {
-    display: block;
-    height: 60px;
-    border-bottom: 1px solid #d1d5da;
-    box-sizing: border-box;
-}
-.editor-head .head-flex {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 0 24px;
-    padding-top: 10px;
-}
-.editor-head .toolbox {
-    width: 260px;
-}
-.editor-head .titlebox {
-    width: 360px;
-    padding: 4px 10px;
-    font-size: 18px;
-    font-family: inherit;
+/* Form controls (admin tokens) */
+.long-textbox {
+    width: 100%;
+    padding: 5px 10px;
     border: 1px solid #d1d5da;
     border-radius: 30px;
+    font-family: inherit;
+    font-size: 16px;
     box-sizing: border-box;
 }
-
-.editor-flex {
-    display: flex;
-    justify-content: space-between;
-    height: calc(100vh - 64px);
-}
-.editor-flex>div {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-}
-
-.editor-data {
-    max-width: 320px;
-    padding: 12px 8px;
-    border-right: 1px solid #d1d5da;
-    box-sizing: border-box;
-    overflow-y: auto;
-}
-.editor-data label {
-    font-size: 14px;
-    display: block;
-    margin-top: 8px;
-    margin-bottom: 12px;
-}
-.editor-data>.data-item {
-    margin-bottom: 12px;
-}
-
-.editor-body {
-    padding: 12px;
-}
-.editor-body>textarea {
-    width: 100%;
-    height: 100%;
+.short-textbox {
     padding: 5px 10px;
+    border: 1px solid #d1d5da;
+    border-radius: 30px;
+    font-family: inherit;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+.short-textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 5px 10px;
+    margin-bottom: 12px;
     border: 1px solid #d1d5da;
     border-radius: 8px;
     font-family: inherit;
     font-size: 15px;
     box-sizing: border-box;
-    resize: none;
+    resize: vertical;
 }
 
-.editor-preview {
-    padding: 12px;
+/* Responsive */
+@media only screen and (max-width: 1280px) {
+    .pePane {
+        height: 480px;
+    }
 }
-.editor-preview>#body-preview {
-    width: 100%;
-    height: 100%;
-    padding: 5px 10px;
-    border: 1px solid #d1d5da;
-    border-radius: 8px;
-    font-family: inherit;
-    font-size: 15px;
-    box-sizing: border-box;
-    overflow-y: scroll;
+@media only screen and (max-width: 900px) {
+    .container.peWrap {
+        padding: 0 16px;
+    }
+    .peHead {
+        flex-wrap: wrap;
+        padding: 16px 20px;
+    }
+    .peTitle {
+        flex-basis: 100%;
+        order: -1;
+    }
+    .pePanes {
+        grid-template-columns: 1fr;
+    }
+    .pePane {
+        height: 420px;
+        min-height: 0;
+    }
 }
