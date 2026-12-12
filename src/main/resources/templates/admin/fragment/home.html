@@ -4,6 +4,35 @@
     </div>
     <div class="mBox">
         <p style="margin-bottom: 12px; font-weight: bold;">현재 서버 시간</p>
-        <p style="margin-bottom: 36px" th:text="${#calendars.format(#calendars.createNow())}">시간</p>
+        <p th:text="${#calendars.format(#calendars.createNow())}">시간</p>
+    </div>
+    <div class="mBox" style="margin-top: 10px;">
+        <p style="margin-bottom: 12px; font-weight: bold;">최근 로그인 시도</p>
+        <div class="log-scroll">
+            <table class="log-table">
+                <thead>
+                <tr>
+                    <th>시각</th>
+                    <th>아이디</th>
+                    <th>IP</th>
+                    <th>성공</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${loginLogs}">
+                    <td th:text="${#temporals.format(log.createdAt, 'yyyy-MM-dd HH:mm:ss', 'Asia/Seoul')}">2026-12-12 23:00:00</td>
+                    <td th:text="${log.loginId}">admin</td>
+                    <td th:text="${log.ip}">ADDR=127.0.0.1</td>
+                    <td>
+                        <span th:if="${log.success}" class="log-success">성공</span>
+                        <span th:unless="${log.success}" class="log-failure">실패</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(loginLogs)}">
+                    <td colspan="4" class="log-empty">로그인 시도가 아직 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

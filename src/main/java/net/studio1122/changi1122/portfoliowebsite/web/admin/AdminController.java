@@ -6,10 +6,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.studio1122.changi1122.portfoliowebsite.domain.admin.Admin;
 import net.studio1122.changi1122.portfoliowebsite.domain.admin.AuthService;
+import net.studio1122.changi1122.portfoliowebsite.domain.admin.LoginBlockedException;
+import net.studio1122.changi1122.portfoliowebsite.domain.admin.LoginLogService;
 import net.studio1122.changi1122.portfoliowebsite.domain.common.FileStore;
 import net.studio1122.changi1122.portfoliowebsite.domain.common.S3FileStore;
 import net.studio1122.changi1122.portfoliowebsite.domain.common.UploadType;
 import net.studio1122.changi1122.portfoliowebsite.global.SessionConst;
+import net.studio1122.changi1122.portfoliowebsite.web.interceptor.IPUtils;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.core.io.support.ResourceRegion;
@@ -36,6 +39,7 @@ import java.util.NoSuchElementException;
 public class AdminController {
 
     private final AuthService authService;
+    private final LoginLogService loginLogService;
     private final FileStore fileStore;
     private final S3FileStore s3FileStore;
 
@@ -47,8 +51,15 @@ public class AdminController {
             return "admin/login";
         }
 
+        // 리버스 프록시 뒤에서 동작하므로 IPUtils로 클라이언트 IP 추출 (XFF -> X-Real-IP -> remoteAddr 순)
+        String ip = IPUtils.getClientIp(request);
+
         try {
+            // 차단은 비밀번호 검증 전에 확인 (차단된 요청은 BCrypt 연산을 소모하지 않음)
+            loginLogService.assertNotBlocked(ip);
+
             Admin admin = authService.login(loginForm.getLoginId(), loginForm.getPassword());
+            loginLogService.recordSuccess(admin.getLoginId(), ip);
 
             // 세션이 있으면 있는 세션 반환, 없으면 신규 세션 생성
             HttpSession session = request.getSession();
@@ -56,9 +67,16 @@ public class AdminController {
 
             return "redirect:" + redirectURL;
         }
+        catch (LoginBlockedException e) {
+            log.info("[{}] : [{}] from [{}]", e.getMessage(), loginForm.getLoginId(), ip);
+
+            bindingResult.reject("loginBlocked", e.getMessage());
+            return "admin/login";
+        }
         catch (NoSuchElementException | IllegalArgumentException e) {
-            log.info("[{}] : [{}]/[{}] from [{}]", e.getMessage(), loginForm.getLoginId(), loginForm.getPassword(),
-                    getClientIp(request));
+            loginLogService.recordFailure(loginForm.getLoginId(), ip);
+
+            log.info("[{}] : [{}] from [{}]", e.getMessage(), loginForm.getLoginId(), ip);
 
             bindingResult.reject("loginFail", "아이디 또는 비밀번호가 맞지 않습니다.");
             return "admin/login";
@@ -225,6 +243,7 @@ public class AdminController {
     @GetMapping("/manage")
     public String adminHome(Model model) {
 
+        model.addAttribute("loginLogs", loginLogService.findRecentLogs());
         model.addAttribute("content", "admin/fragment/home");
 
         return "admin/manage";
@@ -289,14 +308,6 @@ public class AdminController {
         model.addAttribute("fileList", s3FileStore.listFiles());
 
         return "admin/manage";
-    }
-
-    public String getClientIp(HttpServletRequest request) {
-        String clientIp = request.getHeader("X-Forwarded-For"); // 프록시를 통과한 경우 실제 IP
-        if (clientIp == null || clientIp.isEmpty()) {
-            clientIp = request.getRemoteAddr(); // 기본적으로 RemoteAddr 사용
-        }
-        return clientIp;
     }
 
 }
