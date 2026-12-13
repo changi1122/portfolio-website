@@ -1,6 +1,5 @@
 package net.studio1122.changi1122.portfoliowebsite.web.blog;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.studio1122.changi1122.portfoliowebsite.domain.blog.BlogCategoryService;
@@ -20,7 +19,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Controller
@@ -81,7 +82,14 @@ public class BlogController {
     }
 
     @PostMapping("/blog/category")
-    public String updateBlogCategory(@RequestParam BlogCategory category) {
+    public String updateBlogCategory(@ModelAttribute("category") BlogCategory category) {
+        blogCategoryService.save(category);
+
+        return "redirect:/manage/blog/category";
+    }
+
+    @PostMapping("/blog/category/json")
+    public String updateBlogCategoryByJson(@RequestParam BlogCategory category) {
         // TODO 파싱 예외 처리
         blogCategoryService.save(category);
 
@@ -153,18 +161,34 @@ public class BlogController {
     }
 
     @GetMapping("/manage/blog/category")
-    public String blogCategoryForm(Model model) throws JsonProcessingException {
+    public String blogCategoryForm(Model model) {
         BlogCategory category = blogCategoryService.find();
         if (category.getCategory().isEmpty()) {
             category.getCategory().add(new Category("카테고리", "category",
-                    List.of(new Category("서브 카테고리", "category%2Fsub"))
+                    List.of(new Category("서브 카테고리", "category/sub"))
             ));
         }
 
+        Map<String, Long> categoryCounts = new HashMap<>();
+        for (Category cat : category.getCategory()) {
+            categoryCounts.put(cat.getCategory(), countArticles(cat.getCategory()));
+            for (Category sub : cat.getSubCategories()) {
+                categoryCounts.put(sub.getCategory(), countArticles(sub.getCategory()));
+            }
+        }
+
         model.addAttribute("category", category);
+        model.addAttribute("categoryCounts", categoryCounts);
 
         model.addAttribute("content", "admin/fragment/blogCategoryForm");
         return "admin/manage";
+    }
+
+    private long countArticles(String category) {
+        if (category == null || category.isBlank())
+            return 0;
+
+        return blogService.countBlogByCategory(category);
     }
 
     private void addArticlesToModel(Model model, Page<BlogArticle> articles, int page) {

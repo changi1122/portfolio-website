@@ -110,6 +110,199 @@
     cursor: pointer;
 }
 
+.mArticle .bcToolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.mArticle .bcToolbarGroup {
+    display: flex;
+    gap: 6px;
+}
+.mArticle .bcToolButton {
+    padding: 5px 14px;
+    border: 1px solid #d1d5da;
+    border-radius: 4px;
+    background-color: white;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.mArticle .bcToolButton:hover {
+    background-color: #f0f0f0;
+    border-color: gray;
+}
+
+.mArticle .bcTree {
+    background-color: white;
+    border: 1px solid lightgray;
+    border-radius: 4px;
+    overflow: hidden;
+}
+.mArticle .bcRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-top: 1px solid #d1d5da;
+    color: #1e293b;
+}
+.mArticle .bcTree > .bcCategoryRow:first-child > .bcRow {
+    border-top: 0;
+}
+.mArticle .bcDragHandle {
+    flex: none;
+    width: 16px;
+    color: #d1d5da;
+    font-size: 13px;
+    line-height: 1;
+    text-align: center;
+    cursor: grab;
+    user-select: none;
+    transition: color .15s ease;
+}
+.mArticle .bcDragHandle:hover {
+    color: gray;
+}
+.mArticle .bcDragHandle:active {
+    cursor: grabbing;
+}
+.mArticle .bcToggle {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background-color: transparent;
+    color: gray;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .15s ease, background-color .15s ease;
+}
+.mArticle .bcToggle:hover {
+    background-color: #f0f0f0;
+    color: #1e293b;
+}
+.mArticle .bcCategoryRow:not(.bcCollapsed) > .bcRow > .bcToggle {
+    transform: rotate(90deg);
+}
+.mArticle .bcToggleEmpty {
+    opacity: .25;
+    cursor: default;
+}
+.mArticle .bcSpacer {
+    flex: none;
+    width: 22px;
+}
+.mArticle .bcNameInput {
+    flex: 1 1 auto;
+    min-width: 80px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background-color: transparent;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+}
+.mArticle .bcNameInput:hover {
+    border-color: #d1d5da;
+}
+.mArticle .bcNameInput:focus {
+    outline: none;
+    border-color: gray;
+    background-color: white;
+}
+.mArticle .bcKeyInput {
+    flex: 0 1 200px;
+    min-width: 60px;
+    padding: 4px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background-color: transparent;
+    color: gray;
+    font-family: inherit;
+    font-size: 13px;
+}
+.mArticle .bcKeyInput:hover {
+    border-color: #d1d5da;
+}
+.mArticle .bcKeyInput:focus {
+    outline: none;
+    border-color: gray;
+    background-color: white;
+    color: black;
+}
+.mArticle .bcBadge {
+    flex: none;
+    padding: 1px 8px;
+    border: 1px solid #d1d5da;
+    border-radius: 10px;
+    background-color: #f5f5f5;
+    color: gray;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+}
+.mArticle .bcBadge b {
+    color: black;
+    font-weight: 600;
+}
+.mArticle .bcRowActions {
+    display: flex;
+    gap: 2px;
+    flex: none;
+}
+.mArticle .bcRowButton {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background-color: transparent;
+    color: gray;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.mArticle .bcRowButton:hover {
+    border-color: #d1d5da;
+    background-color: #f0f0f0;
+    color: #1e293b;
+}
+.mArticle .bcRowButton.bcRemove:hover {
+    border-color: #fca5a5;
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+.mArticle .bcSubBox {
+    margin-left: 26px;
+    border-left: 1px solid #d1d5da;
+}
+.mArticle .bcCategoryRow.bcCollapsed > .bcSubBox {
+    display: none;
+}
+.mArticle .bcRow.bcDragging {
+    opacity: .4;
+}
+.mArticle .bcRow.bcDropBefore {
+    box-shadow: inset 0 2px 0 0 #1e3a5f;
+}
+.mArticle .bcRow.bcDropAfter {
+    box-shadow: inset 0 -2px 0 0 #1e3a5f;
+}
+
 .mArticle .right-align {
     text-align: right;
 }

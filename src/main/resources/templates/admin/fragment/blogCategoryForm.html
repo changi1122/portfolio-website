@@ -2,9 +2,249 @@
     <div class="mTitle">
         <p class="set-title">블로그 카테고리 관리</p>
     </div>
+
+    <script th:src="@{/js/utility.js}"></script>
+
+    <!-- 구조화된 카테고리 트리 편집기 -->
     <form class="mBox" th:action="@{/blog/category}" method="post">
+        <p class="description">행의 핸들을 드래그해 순서를 바꾸고, 화살표로 펼치거나 접을 수 있습니다. '하위' 배지는 하위 카테고리 수, '주제' 배지는 해당 카테고리에 연결된 글 수입니다. 키는 블로그 카테고리 링크와 필터에 그대로 사용되며, 하위 카테고리 키는 '상위 키/하위 이름' 형태를 관례로 사용합니다.</p>
+
+        <div class="bcToolbar">
+            <button class="bcToolButton" type="button" onclick="addCategory()">+ 카테고리 추가</button>
+            <span class="bcToolbarGroup">
+                <button class="bcToolButton" type="button" onclick="expandAll()">전체 펼치기</button>
+                <button class="bcToolButton" type="button" onclick="collapseAll()">전체 접기</button>
+            </span>
+        </div>
+
+        <div class="bcTree" id="categoryBox">
+            <div class="bcCategoryRow" th:each="cat, catStat : ${category.category}">
+                <div class="bcRow bcParentRow">
+                    <span class="bcDragHandle" draggable="true" title="드래그하여 순서 변경">⠿</span>
+                    <button class="bcToggle" type="button" title="펼치기/접기" onclick="toggleRow(this)"
+                            th:classappend="${#lists.isEmpty(cat.subCategories)} ? ' bcToggleEmpty'">▸</button>
+                    <input class="bcNameInput" type="text" data-field="text" placeholder="표시 이름"
+                           th:value="${cat.text}" th:name="|category[${catStat.index}].text|">
+                    <input class="bcKeyInput" type="text" data-field="category" placeholder="키"
+                           th:value="${cat.category}" th:name="|category[${catStat.index}].category|">
+                    <span class="bcBadge" title="하위 카테고리 수">하위 <b class="bcChildCount" th:text="${cat.subCategories.size()}">0</b></span>
+                    <span class="bcBadge" title="연결된 글 수">주제 <b th:text="${categoryCounts.get(cat.category)}">0</b></span>
+                    <span class="bcRowActions">
+                        <button class="bcRowButton" type="button" title="하위 카테고리 추가" onclick="addSubCategory(this)">+</button>
+                        <button class="bcRowButton bcRemove" type="button" title="카테고리 삭제" onclick="removeCategory(this)">−</button>
+                    </span>
+                </div>
+                <div class="bcSubBox">
+                    <div class="bcSubRow" th:each="sub, subStat : ${cat.subCategories}">
+                        <div class="bcRow">
+                            <span class="bcDragHandle" draggable="true" title="드래그하여 순서 변경">⠿</span>
+                            <span class="bcSpacer"></span>
+                            <input class="bcNameInput" type="text" data-field="text" placeholder="표시 이름"
+                                   th:value="${sub.text}" th:name="|category[${catStat.index}].subCategories[${subStat.index}].text|">
+                            <input class="bcKeyInput" type="text" data-field="category" placeholder="키 (상위 키/하위 이름)"
+                                   th:value="${sub.category}" th:name="|category[${catStat.index}].subCategories[${subStat.index}].category|">
+                            <span class="bcBadge" title="연결된 글 수">주제 <b th:text="${categoryCounts.get(sub.category)}">0</b></span>
+                            <span class="bcRowActions">
+                                <button class="bcRowButton bcRemove" type="button" title="하위 카테고리 삭제" onclick="removeSubCategory(this)">−</button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const CATEGORYDIV =
+                '<div class="bcCategoryRow">\n' +
+                '  <div class="bcRow bcParentRow">\n' +
+                '    <span class="bcDragHandle" draggable="true" title="드래그하여 순서 변경">⠿</span>\n' +
+                '    <button class="bcToggle bcToggleEmpty" type="button" title="펼치기/접기" onclick="toggleRow(this)">▸</button>\n' +
+                '    <input class="bcNameInput" type="text" data-field="text" placeholder="표시 이름">\n' +
+                '    <input class="bcKeyInput" type="text" data-field="category" placeholder="키">\n' +
+                '    <span class="bcBadge" title="하위 카테고리 수">하위 <b class="bcChildCount">0</b></span>\n' +
+                '    <span class="bcBadge" title="연결된 글 수">주제 <b>0</b></span>\n' +
+                '    <span class="bcRowActions">\n' +
+                '      <button class="bcRowButton" type="button" title="하위 카테고리 추가" onclick="addSubCategory(this)">+</button>\n' +
+                '      <button class="bcRowButton bcRemove" type="button" title="카테고리 삭제" onclick="removeCategory(this)">−</button>\n' +
+                '    </span>\n' +
+                '  </div>\n' +
+                '  <div class="bcSubBox"></div>\n' +
+                '</div>';
+
+            const SUBCATEGORYDIV =
+                '<div class="bcSubRow">\n' +
+                '  <div class="bcRow">\n' +
+                '    <span class="bcDragHandle" draggable="true" title="드래그하여 순서 변경">⠿</span>\n' +
+                '    <span class="bcSpacer"></span>\n' +
+                '    <input class="bcNameInput" type="text" data-field="text" placeholder="표시 이름">\n' +
+                '    <input class="bcKeyInput" type="text" data-field="category" placeholder="키 (상위 키/하위 이름)">\n' +
+                '    <span class="bcBadge" title="연결된 글 수">주제 <b>0</b></span>\n' +
+                '    <span class="bcRowActions">\n' +
+                '      <button class="bcRowButton bcRemove" type="button" title="하위 카테고리 삭제" onclick="removeSubCategory(this)">−</button>\n' +
+                '    </span>\n' +
+                '  </div>\n' +
+                '</div>';
+
+            const categoryBox = document.getElementById("categoryBox");
+
+            function reindexNames() {
+                Array.from(categoryBox.children).forEach((cat, i) => {
+                    cat.querySelector(':scope > .bcRow').querySelectorAll('input[data-field]').forEach(input => {
+                        input.name = 'category[' + i + '].' + input.dataset.field;
+                    });
+                    Array.from(cat.querySelector(':scope > .bcSubBox').children).forEach((sub, j) => {
+                        sub.querySelectorAll('input[data-field]').forEach(input => {
+                            input.name = 'category[' + i + '].subCategories[' + j + '].' + input.dataset.field;
+                        });
+                    });
+                });
+            }
+
+            function updateBadges() {
+                categoryBox.querySelectorAll(':scope > .bcCategoryRow').forEach(cat => {
+                    const subCount = cat.querySelector(':scope > .bcSubBox').children.length;
+                    cat.querySelector(':scope > .bcRow .bcChildCount').textContent = subCount;
+                    cat.querySelector(':scope > .bcRow .bcToggle').classList.toggle('bcToggleEmpty', subCount === 0);
+                });
+            }
+
+            function afterStructureChange() {
+                reindexNames();
+                updateBadges();
+            }
+
+            function toggleRow(button) {
+                const row = button.closest('.bcCategoryRow');
+                row.classList.toggle('bcCollapsed');
+                syncToggleTitles();
+            }
+
+            function expandAll() {
+                categoryBox.querySelectorAll('.bcCategoryRow.bcCollapsed').forEach(row => row.classList.remove('bcCollapsed'));
+                syncToggleTitles();
+            }
+
+            function collapseAll() {
+                categoryBox.querySelectorAll('.bcCategoryRow:not(.bcCollapsed)').forEach(row => row.classList.add('bcCollapsed'));
+                syncToggleTitles();
+            }
+
+            function syncToggleTitles() {
+                categoryBox.querySelectorAll('.bcToggle').forEach(button => {
+                    button.title = button.closest('.bcCategoryRow').classList.contains('bcCollapsed') ? '펼치기' : '접기';
+                });
+            }
+
+            function addCategory() {
+                categoryBox.insertAdjacentHTML('beforeend', formatString(CATEGORYDIV));
+                afterStructureChange();
+            }
+
+            function removeCategory(button) {
+                const row = button.closest('.bcCategoryRow');
+                if (row) {
+                    categoryBox.removeChild(row);
+                    afterStructureChange();
+                }
+            }
+
+            function addSubCategory(button) {
+                const cat = button.closest('.bcCategoryRow');
+                cat.classList.remove('bcCollapsed');
+                cat.querySelector(':scope > .bcSubBox').insertAdjacentHTML('beforeend', SUBCATEGORYDIV);
+                afterStructureChange();
+            }
+
+            function removeSubCategory(button) {
+                const row = button.closest('.bcSubRow');
+                if (row) {
+                    row.parentElement.removeChild(row);
+                    afterStructureChange();
+                }
+            }
+
+            let dragRow = null;
+
+            function rowContainer(row) {
+                const subBox = row.closest('.bcSubBox');
+                if (subBox)
+                    return subBox;
+                return row.closest('.bcCategoryRow').parentElement;
+            }
+
+            function clearDropIndicators() {
+                categoryBox.querySelectorAll('.bcDropBefore, .bcDropAfter').forEach(el => {
+                    el.classList.remove('bcDropBefore', 'bcDropAfter');
+                });
+            }
+
+            categoryBox.addEventListener('dragstart', function (e) {
+                const handle = e.target.closest('.bcDragHandle');
+                if (!handle)
+                    return;
+
+                dragRow = handle.closest('.bcRow');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', '');
+                e.dataTransfer.setDragImage(dragRow.parentElement, 12, 16);
+                requestAnimationFrame(() => dragRow.classList.add('bcDragging'));
+            });
+
+            categoryBox.addEventListener('dragover', function (e) {
+                if (!dragRow)
+                    return;
+
+                const row = e.target.closest('.bcRow');
+                if (!row || row === dragRow || rowContainer(row) !== rowContainer(dragRow))
+                    return;
+
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+
+                clearDropIndicators();
+                const rect = row.getBoundingClientRect();
+                row.classList.add((e.clientY - rect.top) < rect.height / 2 ? 'bcDropBefore' : 'bcDropAfter');
+            });
+
+            categoryBox.addEventListener('drop', function (e) {
+                if (!dragRow)
+                    return;
+
+                e.preventDefault();
+                const row = e.target.closest('.bcRow');
+                if (!row || row === dragRow || rowContainer(row) !== rowContainer(dragRow))
+                    return;
+
+                const rect = row.getBoundingClientRect();
+                const before = (e.clientY - rect.top) < rect.height / 2;
+                const moving = dragRow.parentElement;
+                rowContainer(dragRow).insertBefore(moving, before ? row.parentElement : row.parentElement.nextSibling);
+
+                dragRow.classList.remove('bcDragging');
+                dragRow = null;
+                afterStructureChange();
+            });
+
+            categoryBox.addEventListener('dragend', function () {
+                if (dragRow)
+                    dragRow.classList.remove('bcDragging');
+                dragRow = null;
+                clearDropIndicators();
+            });
+
+            updateBadges();
+        </script>
+
+        <div class="right-align">
+            <input class="submit-button" type="submit" value="저장">
+        </div>
+    </form>
+
+    <!-- JSON 직접 편집 -->
+    <form class="mBox" style="margin-top: 10px;" th:action="@{/blog/category/json}" method="post">
         <label for="category">블로그 카테고리 설정 (JSON)</label>
-        <textarea class="long-textarea" type="text" id="category" name="category" th:text="${{category}}">
+        <p class="description">JSON을 직접 입력해 카테고리도 관리할 수 있습니다. 저장 시 전체 카테고리 정보가 대체됩니다.</p>
+        <textarea class="long-textarea" id="category" name="category" th:text="${{category}}">
         </textarea>
         <div class="right-align">
             <input class="submit-button" type="submit" value="저장">

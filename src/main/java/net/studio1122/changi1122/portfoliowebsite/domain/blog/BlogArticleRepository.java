@@ -11,6 +11,8 @@ public interface BlogArticleRepository extends MongoRepository<BlogArticle, Stri
 
     Page<BlogArticle> findByCategoryContainingOrderByPubDateDesc(Pageable pageable, String category);
 
+    long countByCategoryContaining(String category);
+
     Page<BlogArticle> findByTitleContainingOrderByPubDateDesc(Pageable pageable, String title);
 
     Page<BlogArticle> findByTagsOrderByPubDateDesc(Pageable pageable, String tag);

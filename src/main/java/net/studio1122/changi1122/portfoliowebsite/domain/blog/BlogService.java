@@ -49,6 +49,10 @@ public class BlogService {
         return blogArticleRepository.findById(id).orElseThrow();
     }
 
+    public long countBlogByCategory(String category) {
+        return blogArticleRepository.countByCategoryContaining(category);
+    }
+
     @Cacheable(value = "listBlog", key = "#pageable.pageNumber + '-' + #pageable.pageSize")
     public Page<BlogArticle> listBlog(Pageable pageable) {
         return blogArticleRepository.findAllByOrderByPubDateDesc(pageable);
