@@ -1,8 +1,25 @@
 body {
     background-color: #f3f5f7;
+    /* Sticky footer layout: fill the viewport and stack children vertically */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 a {
     text-decoration: none;
+}
+
+/* Sticky footer: push the footer to the bottom of the viewport
+   even when the content is shorter than the screen */
+footer {
+    margin-top: auto;
+}
+
+/* Flex items with auto cross-axis margins do not stretch,
+   so set the width explicitly to keep the original full-width sizing */
+body>div,
+body>section {
+    width: 100%;
 }
 
 .mWrap {
